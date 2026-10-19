@@ -2,6 +2,8 @@ package fr.codecake.airbnbclone.listing.domain;
 
 import fr.codecake.airbnbclone.sharedkernel.domain.AbstractAuditingEntity;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.util.Arrays;
 import java.util.Objects;
@@ -20,7 +22,7 @@ public class ListingPicture extends AbstractAuditingEntity<Long> {
     @JoinColumn(name = "listing_fk", referencedColumnName = "id")
     private Listing listing;
 
-    @Lob
+    @JdbcTypeCode(SqlTypes.VARBINARY)
     @Column(name = "file", nullable = false)
     private byte[] file;
 

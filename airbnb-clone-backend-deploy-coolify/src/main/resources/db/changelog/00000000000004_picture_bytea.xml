@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Convert picture storage from large object (oid) to bytea: lo_get copies the bytes, no data is lost -->
+    <changeSet id="00000000000004-picture-bytea" author="codecake" dbms="postgresql">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="1">
+                SELECT count(*) FROM information_schema.columns
+                WHERE table_schema = current_schema()
+                  AND table_name = 'listing_picture'
+                  AND column_name = 'file'
+                  AND data_type = 'oid'
+            </sqlCheck>
+        </preConditions>
+        <sql>
+            ALTER TABLE listing_picture ALTER COLUMN file TYPE bytea USING lo_get(file);
+        </sql>
+    </changeSet>
+</databaseChangeLog>
